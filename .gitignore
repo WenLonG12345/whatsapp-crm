@@ -1,0 +1,19 @@
+# Ignore all node_modules everywhere
+**/node_modules
+client/node_modules
+server/node_modules
+
+# Ignore all .env files in root, client, server, etc.
+**/.env
+**/.env.*
+
+# Ignore build outputs
+**/dist/
+**/build/
+**/.turbo/
+**/.vite/
+
+# Optional: editor stuff
+.vscode/
+.idea/
+.DS_Store
