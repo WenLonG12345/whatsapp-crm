@@ -1,10 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { whatsappApi } from "../lib/api";
-import { useSession } from "../lib/auth";
-import { MessageCircle, Search, Settings, LogOut, Loader2 } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import { Loader2, LogOut, MessageCircle, Search, Settings } from "lucide-react";
+import { whatsappApi } from "../lib/api";
+import { useSession } from "../lib/auth";
 
 dayjs.extend(relativeTime);
 
@@ -45,7 +45,7 @@ function InboxPage() {
 						</h1>
 						<div className="flex items-center gap-2">
 							<Link
-								to="/settings"
+								to="/"
 								className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
 							>
 								<Settings className="w-5 h-5 text-gray-600" />
@@ -78,7 +78,7 @@ function InboxPage() {
 						</div>
 					) : (
 						<div className="divide-y divide-gray-100">
-							{data?.conversations?.map((conversation: any) => (
+							{data?.conversations?.map((conversation) => (
 								<Link
 									key={conversation.id}
 									to="/chat/$conversationId"
@@ -109,7 +109,7 @@ function InboxPage() {
 													{conversation.lastMessage.content}
 												</p>
 											)}
-											{parseInt(conversation.unreadCount) > 0 && (
+											{parseInt(conversation?.unreadCount ?? "", 10) > 0 && (
 												<span className="inline-block mt-1 px-2 py-0.5 bg-green-600 text-white text-xs font-semibold rounded-full">
 													{conversation.unreadCount}
 												</span>
@@ -137,6 +137,7 @@ function InboxPage() {
 							</div>
 						</div>
 						<button
+							type="button"
 							onClick={() => {
 								// Handle logout
 								window.location.href = "/login";

@@ -1,10 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { whatsappApi } from "../../lib/api";
-import { useState, useEffect, useRef } from "react";
-import { Send, Phone, MoreVertical, ArrowLeft, Loader2 } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import dayjs from "dayjs";
+import { ArrowLeft, Loader2, MoreVertical, Phone, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { whatsappApi } from "../../lib/api";
 
 export const Route = createFileRoute("/chat/$conversationId")({
 	component: ChatPage,
@@ -99,10 +98,16 @@ function ChatPage() {
 						)}
 					</div>
 					<div className="flex items-center gap-2">
-						<button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+						<button
+							className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+							type="button"
+						>
 							<Phone className="w-5 h-5 text-gray-600" />
 						</button>
-						<button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+						<button
+							className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+							type="button"
+						>
 							<MoreVertical className="w-5 h-5 text-gray-600" />
 						</button>
 					</div>
@@ -123,7 +128,7 @@ function ChatPage() {
 						</div>
 					) : (
 						<>
-							{messages.reverse().map((msg: any) => (
+							{messages.reverse().map((msg) => (
 								<div
 									key={msg.id}
 									className={`flex ${
@@ -179,6 +184,7 @@ function ChatPage() {
 							style={{ minHeight: "42px", maxHeight: "120px" }}
 						/>
 						<button
+							type="button"
 							onClick={handleSend}
 							disabled={!message.trim() || sendMessageMutation.isPending}
 							className="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"

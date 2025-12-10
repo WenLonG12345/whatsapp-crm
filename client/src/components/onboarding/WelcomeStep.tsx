@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Check, Users, Zap } from "lucide-react";
+import { MessageCircle, Users, Zap } from "lucide-react";
 
 export function WelcomeStep() {
 	return (

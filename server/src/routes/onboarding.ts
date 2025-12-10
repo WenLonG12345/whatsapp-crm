@@ -1,112 +1,106 @@
-import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { db } from "../db/index.js";
-import {
-  whatsappCredentials,
-  contacts,
-  conversations,
-  messages,
-} from "../db/schema/index.js";
-import { authMiddleware, getAuthUser } from "../auth/middleware.js";
-import {
-  verifyWhatsAppTokenSchema,
-  saveWhatsAppCredentialsSchema,
-} from "../lib/schemas.js";
-import { validate, verifyWhatsAppToken } from "../lib/utils.js";
 import { eq } from "drizzle-orm";
+import { Hono } from "hono";
 import { nanoid } from "nanoid";
+import { db } from "../db/index.js";
+import { whatsappCredentials } from "../db/schema/index.js";
+import { getAuthUser, privateProcedure } from "../lib/procedures.js";
+import {
+	saveWhatsAppCredentialsSchema,
+	verifyWhatsAppTokenSchema,
+} from "../lib/schemas.js";
+import { verifyWhatsAppToken } from "../lib/utils.js";
 
-const app = new Hono();
+const onboardingRoutes = new Hono()
+	// Verify WhatsApp token
+	.post(
+		"/verify-token",
+		privateProcedure,
+		zValidator("json", verifyWhatsAppTokenSchema),
+		async (c) => {
+			const user = getAuthUser(c);
+			const { phoneNumberId, accessToken } = c.req.valid("json");
 
-// Apply auth middleware to all routes
-app.use("*", authMiddleware);
+			const result = await verifyWhatsAppToken(phoneNumberId, accessToken);
 
-// Verify WhatsApp token
-app.post("/verify-token", async (c) => {
-  const user = getAuthUser(c);
-  const body = await c.req.json();
-  const { phoneNumberId, accessToken } = validate(
-    verifyWhatsAppTokenSchema,
-    body
-  );
+			if (!result.success) {
+				return c.json({ success: false, error: result.error }, 400);
+			}
 
-  const result = await verifyWhatsAppToken(phoneNumberId, accessToken);
+			return c.json({
+				success: true,
+				data: result.data,
+			});
+		},
+	)
+	// Save WhatsApp credentials
+	.post(
+		"/save-credentials",
+		privateProcedure,
+		zValidator("json", saveWhatsAppCredentialsSchema),
+		async (c) => {
+			const user = getAuthUser(c);
+			const data = c.req.valid("json");
 
-  if (!result.success) {
-    return c.json({ success: false, error: result.error }, 400);
-  }
+			// Generate a unique verify token for webhook
+			const verifyToken = nanoid(32);
 
-  return c.json({
-    success: true,
-    data: result.data,
-  });
-});
+			// Check if user already has credentials
+			const existing = await db.query.whatsappCredentials.findFirst({
+				where: eq(whatsappCredentials.userId, user.id),
+			});
 
-// Save WhatsApp credentials
-app.post("/save-credentials", async (c) => {
-  const user = getAuthUser(c);
-  const body = await c.req.json();
-  const data = validate(saveWhatsAppCredentialsSchema, body);
+			if (existing) {
+				// Update existing credentials
+				await db
+					.update(whatsappCredentials)
+					.set({
+						accessToken: data.accessToken,
+						phoneNumberId: data.phoneNumberId,
+						phoneNumber: data.phoneNumber,
+						businessAccountId: data.businessAccountId,
+						verifyToken,
+						updatedAt: new Date(),
+					})
+					.where(eq(whatsappCredentials.userId, user.id));
+			} else {
+				// Insert new credentials
+				await db.insert(whatsappCredentials).values({
+					userId: user.id,
+					accessToken: data.accessToken,
+					phoneNumberId: data.phoneNumberId,
+					phoneNumber: data.phoneNumber,
+					businessAccountId: data.businessAccountId,
+					verifyToken,
+				});
+			}
 
-  // Generate a unique verify token for webhook
-  const verifyToken = nanoid(32);
+			// Get the webhook URL that user needs to configure
+			const webhookUrl = `${process.env.BETTER_AUTH_URL}/webhook/whatsapp`;
 
-  // Check if user already has credentials
-  const existing = await db.query.whatsappCredentials.findFirst({
-    where: eq(whatsappCredentials.userId, user.id),
-  });
+			return c.json({
+				success: true,
+				webhookUrl,
+				verifyToken,
+			});
+		},
+	)
+	// Check webhook verification status
+	.get("/webhook-status", privateProcedure, async (c) => {
+		const user = getAuthUser(c);
 
-  if (existing) {
-    // Update existing credentials
-    await db
-      .update(whatsappCredentials)
-      .set({
-        accessToken: data.accessToken,
-        phoneNumberId: data.phoneNumberId,
-        phoneNumber: data.phoneNumber,
-        businessAccountId: data.businessAccountId,
-        verifyToken,
-        updatedAt: new Date(),
-      })
-      .where(eq(whatsappCredentials.userId, user.id));
-  } else {
-    // Insert new credentials
-    await db.insert(whatsappCredentials).values({
-      userId: user.id,
-      accessToken: data.accessToken,
-      phoneNumberId: data.phoneNumberId,
-      phoneNumber: data.phoneNumber,
-      businessAccountId: data.businessAccountId,
-      verifyToken,
-    });
-  }
+		const credential = await db.query.whatsappCredentials.findFirst({
+			where: eq(whatsappCredentials.userId, user.id),
+		});
 
-  // Get the webhook URL that user needs to configure
-  const webhookUrl = `${process.env.BETTER_AUTH_URL}/webhook/whatsapp`;
+		if (!credential) {
+			return c.json({ configured: false });
+		}
 
-  return c.json({
-    success: true,
-    webhookUrl,
-    verifyToken,
-  });
-});
+		return c.json({
+			configured: credential.webhookConfigured,
+			verifiedAt: credential.webhookVerifiedAt,
+		});
+	});
 
-// Check webhook verification status
-app.get("/webhook-status", async (c) => {
-  const user = getAuthUser(c);
-
-  const credential = await db.query.whatsappCredentials.findFirst({
-    where: eq(whatsappCredentials.userId, user.id),
-  });
-
-  if (!credential) {
-    return c.json({ configured: false });
-  }
-
-  return c.json({
-    configured: credential.webhookConfigured,
-    verifiedAt: credential.webhookVerifiedAt,
-  });
-});
-
-export default app;
+export default onboardingRoutes;

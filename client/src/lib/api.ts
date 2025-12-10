@@ -1,9 +1,10 @@
 import { hc } from "hono/client";
-import type { AppType } from "../../../server/src/index";
+import { toast } from "sonner";
+import type { AppType } from "../../../server/src";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-export const client = hc<AppType>(API_URL, {
+const client = hc<AppType>(API_URL, {
 	fetch: (input: RequestInfo | URL, init?: RequestInit) => {
 		return fetch(input, {
 			...init,
@@ -12,15 +13,22 @@ export const client = hc<AppType>(API_URL, {
 	},
 });
 
-// Onboarding API
 export const onboardingApi = {
 	verifyToken: async (phoneNumberId: string, accessToken: string) => {
-		const res = await fetch(`${API_URL}/api/onboarding/verify-token`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			credentials: "include",
-			body: JSON.stringify({ phoneNumberId, accessToken }),
+		const res = await client.api.onboarding["verify-token"].$post({
+			json: { phoneNumberId, accessToken },
 		});
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 
@@ -30,66 +38,125 @@ export const onboardingApi = {
 		phoneNumber?: string;
 		businessAccountId?: string;
 	}) => {
-		const res = await fetch(`${API_URL}/api/onboarding/save-credentials`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			credentials: "include",
-			body: JSON.stringify(data),
+		const res = await client.api.onboarding["save-credentials"].$post({
+			json: data,
 		});
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 
 	checkWebhookStatus: async () => {
-		const res = await fetch(`${API_URL}/api/onboarding/webhook-status`, {
-			credentials: "include",
-		});
+		const res = await client.api.onboarding["webhook-status"].$get();
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 };
 
-// WhatsApp API
+// WhatsApp API using Hono RPC
 export const whatsappApi = {
 	sendMessage: async (to: string, message: string, conversationId?: string) => {
-		const res = await fetch(`${API_URL}/api/whatsapp/send-message`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			credentials: "include",
-			body: JSON.stringify({ to, message, conversationId }),
+		const res = await client.api.whatsapp["send-message"].$post({
+			json: { to, message, conversationId },
 		});
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 
 	getContacts: async () => {
-		const res = await fetch(`${API_URL}/api/whatsapp/contacts`, {
-			credentials: "include",
-		});
+		const res = await client.api.whatsapp.contacts.$get();
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 
 	getConversations: async () => {
-		const res = await fetch(`${API_URL}/api/whatsapp/conversations`, {
-			credentials: "include",
-		});
+		const res = await client.api.whatsapp.conversations.$get();
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 
 	getMessages: async (conversationId: string, limit = 50, offset = 0) => {
-		const res = await fetch(`${API_URL}/api/whatsapp/messages`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			credentials: "include",
-			body: JSON.stringify({ conversationId, limit, offset }),
+		const res = await client.api.whatsapp.messages.$post({
+			json: { conversationId, limit, offset },
 		});
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 
 	getConversation: async (conversationId: string) => {
-		const res = await fetch(`${API_URL}/api/whatsapp/conversation`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			credentials: "include",
-			body: JSON.stringify({ conversationId }),
+		const res = await client.api.whatsapp.conversation.$post({
+			json: { conversationId },
 		});
+
+		if (!res.ok) {
+			const error = await res.json();
+			const errorMessage =
+				"error" in error
+					? error.error
+					: `Request failed with status ${res.status}`;
+			toast.error(errorMessage);
+			throw new Error(errorMessage);
+		}
+
 		return res.json();
 	},
 };

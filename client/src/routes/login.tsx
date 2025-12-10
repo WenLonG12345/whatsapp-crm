@@ -1,8 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Loader2, MessageCircle } from "lucide-react";
+import { useId, useState } from "react";
 import { authClient } from "../lib/auth";
-import { Link } from "@tanstack/react-router";
-import { MessageCircle, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,
@@ -28,7 +27,7 @@ function LoginPage() {
 			// Redirect to inbox after successful login
 			window.location.href = "/inbox";
 		} catch (err) {
-			setError("Invalid email or password");
+			setError("Invalid email or password", err);
 		} finally {
 			setLoading(false);
 		}
@@ -62,7 +61,7 @@ function LoginPage() {
 								Email address
 							</label>
 							<input
-								id="email"
+								id={useId()}
 								name="email"
 								type="email"
 								autoComplete="email"
@@ -80,7 +79,7 @@ function LoginPage() {
 								Password
 							</label>
 							<input
-								id="password"
+								id={useId()}
 								name="password"
 								type="password"
 								autoComplete="current-password"

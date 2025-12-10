@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { Check, Loader2, X } from "lucide-react";
+import { useState } from "react";
 import { onboardingApi } from "../../lib/api";
-import { Check, X, Loader2 } from "lucide-react";
 
 export function ConnectStep() {
 	const navigate = useNavigate();
@@ -40,12 +40,13 @@ export function ConnectStep() {
 					navigate({ to: "/onboarding/webhook" });
 				}, 1000);
 			} else {
-				setError(result.error || "Failed to verify credentials");
+				setError((result.error as any) || "Failed to verify credentials");
 			}
 		} catch (err) {
 			setError(
 				"Failed to connect. Please check your credentials and try again.",
 			);
+			console.error(err);
 		} finally {
 			setLoading(false);
 		}
@@ -127,6 +128,7 @@ export function ConnectStep() {
 			)}
 
 			<button
+				type="button"
 				onClick={handleVerify}
 				disabled={loading || success}
 				className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"

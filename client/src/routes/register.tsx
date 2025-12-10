@@ -1,8 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Loader2, MessageCircle } from "lucide-react";
+import { useId, useState } from "react";
 import { authClient } from "../lib/auth";
-import { Link } from "@tanstack/react-router";
-import { MessageCircle, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/register")({
 	component: RegisterPage,
@@ -37,6 +36,7 @@ function RegisterPage() {
 			window.location.href = "/onboarding";
 		} catch (err) {
 			setError("Failed to create account. Email might already be in use.");
+			console.error(err);
 		} finally {
 			setLoading(false);
 		}
@@ -72,7 +72,7 @@ function RegisterPage() {
 								Full name
 							</label>
 							<input
-								id="name"
+								id={useId()}
 								name="name"
 								type="text"
 								autoComplete="name"
@@ -90,7 +90,7 @@ function RegisterPage() {
 								Email address
 							</label>
 							<input
-								id="email"
+								id={useId()}
 								name="email"
 								type="email"
 								autoComplete="email"
@@ -108,7 +108,7 @@ function RegisterPage() {
 								Password
 							</label>
 							<input
-								id="password"
+								id={useId()}
 								name="password"
 								type="password"
 								autoComplete="new-password"

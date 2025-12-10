@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { Check, Copy, ExternalLink, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { onboardingApi } from "../../lib/api";
-import { Check, Copy, Loader2, ExternalLink } from "lucide-react";
 
 export function WebhookStep() {
 	const navigate = useNavigate();
@@ -120,6 +120,7 @@ export function WebhookStep() {
 										<div className="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded font-mono text-xs">
 											<span className="flex-1 break-all">{webhookUrl}</span>
 											<button
+												type="button"
 												onClick={() => copyToClipboard(webhookUrl, "url")}
 												className="flex-shrink-0 p-2 hover:bg-gray-200 rounded transition-colors"
 											>
@@ -142,6 +143,7 @@ export function WebhookStep() {
 										<div className="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded font-mono text-xs">
 											<span className="flex-1 break-all">{verifyToken}</span>
 											<button
+												type="button"
 												onClick={() => copyToClipboard(verifyToken, "token")}
 												className="flex-shrink-0 p-2 hover:bg-gray-200 rounded transition-colors"
 											>

@@ -10,7 +10,7 @@ export function Stepper({ currentStep, steps }: StepperProps) {
 		<div className="w-full py-8">
 			<div className="flex items-center justify-between">
 				{steps.map((step, index) => (
-					<div key={index} className="flex items-center flex-1">
+					<div key={step} className="flex items-center flex-1">
 						<div className="flex flex-col items-center">
 							<div
 								className={`

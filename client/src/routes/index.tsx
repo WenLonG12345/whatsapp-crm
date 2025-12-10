@@ -1,6 +1,6 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { useSession } from "../lib/auth";
 import { Loader2 } from "lucide-react";
+import { useSession } from "../lib/auth";
 
 export const Route = createFileRoute("/")({
 	component: RootPage,

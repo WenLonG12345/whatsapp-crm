@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Check, ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 export function FinishStep() {
 	return (
@@ -56,11 +56,11 @@ export function FinishStep() {
 			<div className="pt-8 border-t border-gray-200">
 				<p className="text-sm text-gray-500">
 					Need help? Check out our{" "}
-					<a href="#" className="text-blue-600 underline">
+					<a href="/" className="text-blue-600 underline">
 						documentation
 					</a>{" "}
 					or{" "}
-					<a href="#" className="text-blue-600 underline">
+					<a href="/" className="text-blue-600 underline">
 						contact support
 					</a>
 					.
